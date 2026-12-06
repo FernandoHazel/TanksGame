@@ -13,22 +13,18 @@ MonoBehaviour:
   m_Name: Readme
   m_EditorClassIdentifier: 
   icon: {fileID: 2800000, guid: 727a75301c3d24613a3ebcec4a24c2c8, type: 3}
-  title: URP Empty Template
+  title: TanksGame
   sections:
-  - heading: Welcome to the Universal Render Pipeline
-    text: This template includes the settings and assets you need to start creating with the Universal Render Pipeline.
+  - heading: Conducción y aventuras
+    text: Juego para móvil y PC, en desarrollo. El prototipo actual se centra en conducir el vehículo.
     linkText: 
     url:
-  - heading: URP Documentation
-    text:
-    linkText: Read more about URP
-    url: https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@latest
-  - heading: Forums
-    text:
-    linkText: Get answers and support
-    url: https://forum.unity.com/forums/universal-render-pipeline.383/
-  - heading: Report bugs
-    text:
-    linkText: Submit a report
-    url: https://unity3d.com/unity/qa/bug-reporting
+  - heading: Cómo probarlo
+    text: Abre el proyecto con Unity 6000.3.11f1 y entra en Assets/Scenes/Control Prototype. En PC, WASD o las flechas mueven el coche. En mando, el stick izquierdo dirige y los gatillos aceleran y frenan. En móvil, usa los botones de pantalla.
+    linkText: 
+    url:
+  - heading: Más detalle
+    text: El README de la raíz del repositorio resume escenas, controles y qué carpetas forman parte del juego.
+    linkText: 
+    url:
   loadedLayout: 1
