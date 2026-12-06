@@ -102,3 +102,6 @@ InitTestScene*.unity*
 
 # Kiro
 .kiro/
+
+# Cursor specs
+.cursor
