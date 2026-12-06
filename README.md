@@ -72,6 +72,30 @@ Scripts relevantes:
 4. Abre la escena `Assets/Scenes/Control Prototype.unity`.
 5. Presiona **Play** en el Editor.
 
+### Conexión con agentes de IA (Unity Pipeline / Unity CLI)
+
+Para que un agente de IA (o Unity CLI) pueda conectarse al Editor, el proyecto usa el paquete **Unity Pipeline** (`com.unity.pipeline`, ya incluido en `Packages/manifest.json`).
+
+Al clonar el repo en otra computadora, verifica este paso:
+
+1. Instala Unity CLI (`unity`) en la máquina.
+2. Abre este proyecto con Unity **6000.3.11f1** y espera a que se resuelva el paquete `com.unity.pipeline`.
+3. Con el Editor abierto, confirma la conexión:
+
+   ```powershell
+   unity status --project-path "<ruta-del-proyecto>"
+   ```
+
+   Debe mostrar el Editor en estado `ready`.
+
+Si el paquete no está instalado o falta resolverlo, puedes instalarlo con:
+
+```powershell
+unity pipeline install --project-path "<ruta-del-proyecto>"
+```
+
+> Nota: si el Editor entra en Safe Mode por errores de compilación, Unity Pipeline no se carga y la conexión no funcionará hasta corregirlos. Referencia: [Unity AI](https://unity.com/es/features/ai?utm_source=chatgpt.com&clickref=1101lEcbZEKw).
+
 ### Builds
 
 Actualmente solo existe la escena `Assets/Scenes/Control Prototype.unity` en el proyecto. Antes de generar una build para PC o móvil, revisa la lista de escenas en **Build Settings** y configura esta escena como escena inicial.
