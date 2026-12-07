@@ -90,12 +90,13 @@ public class DriveController : MonoBehaviour
         stiffness = 1f
     };
 
-    // TEMP: For testing or youtube video, remove later
-    [Header("TEMP: For testing or youtube video, remove later")]
-    public GameObject accelerateImage;
-    public GameObject decelerateImage;
-    public GameObject brakingImage;
-    public GameObject releaseBrakeImage;
+    public event Action OnAccelerated;
+    public event Action OnDecelerated;
+    public event Action OnBraked;
+    public event Action OnBrakeReleased;
+
+    private bool brakeVisualActive;
+    private bool accelerateVisualActive;
 
     private void Awake()
     {
@@ -130,11 +131,6 @@ public class DriveController : MonoBehaviour
         carRb.mass = rbMass;
         carRb.linearDamping = linearDrag;
         setupWheelPhysics();
-
-        accelerateImage.SetActive(false);
-        decelerateImage.SetActive(true);
-        brakingImage.SetActive(false);
-        releaseBrakeImage.SetActive(true);
     }
 
     private void Update()
@@ -166,52 +162,72 @@ public class DriveController : MonoBehaviour
 
         if (isBraking && forwardSpeed > stopSpeedThreshold)
         {
-            accelerateImage.SetActive(false);
-            decelerateImage.SetActive(true);
-            brakingImage.SetActive(true);
-            releaseBrakeImage.SetActive(false);
+            NotifyBrakeState(true);
+            NotifyAccelerationState(false);
 
             // Moving forward: brake
             SetDriveTorque(0f, brakeTorque);
         }
         else if (isBraking)
         {
-            accelerateImage.SetActive(false);
-            decelerateImage.SetActive(true);
-            brakingImage.SetActive(true);
-            releaseBrakeImage.SetActive(false);
+            NotifyBrakeState(true);
+            NotifyAccelerationState(false);
 
             // Stopped or moving backward: reverse
             SetDriveTorque(-maxAcceleration, 0f);
         }
         else if (isAccelerating)
         {
-            accelerateImage.SetActive(true);
-            decelerateImage.SetActive(false);
-            brakingImage.SetActive(false);
-            releaseBrakeImage.SetActive(true);
+            NotifyBrakeState(false);
+            NotifyAccelerationState(true);
 
             SetDriveTorque(maxAcceleration, 0f);
         }
         else if (Mathf.Abs(forwardSpeed) < stopSpeedThreshold)
         {
-            accelerateImage.SetActive(false);
-            decelerateImage.SetActive(true);
-            brakingImage.SetActive(false);
-            releaseBrakeImage.SetActive(true);
+            NotifyBrakeState(false);
+            NotifyAccelerationState(false);
 
             // No input and nearly stopped: hold the car
             SetDriveTorque(0f, brakeTorque);
         }
         else
         {
-            accelerateImage.SetActive(false);
-            decelerateImage.SetActive(true);
-            brakingImage.SetActive(false);
-            releaseBrakeImage.SetActive(true);
+            NotifyBrakeState(false);
+            NotifyAccelerationState(false);
 
             // No input: coast with soft braking
             SetDriveTorque(0f, coastBrakeTorque);
+        }
+    }
+
+    private void NotifyBrakeState(bool isBrakingNow)
+    {
+        if (brakeVisualActive == isBrakingNow) return;
+
+        brakeVisualActive = isBrakingNow;
+        if (isBrakingNow)
+        {
+            OnBraked?.Invoke();
+        }
+        else
+        {
+            OnBrakeReleased?.Invoke();
+        }
+    }
+
+    private void NotifyAccelerationState(bool isAcceleratingNow)
+    {
+        if (accelerateVisualActive == isAcceleratingNow) return;
+
+        accelerateVisualActive = isAcceleratingNow;
+        if (isAcceleratingNow)
+        {
+            OnAccelerated?.Invoke();
+        }
+        else
+        {
+            OnDecelerated?.Invoke();
         }
     }
 
