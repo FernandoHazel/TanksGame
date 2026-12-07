@@ -53,7 +53,7 @@ public class DriveController : MonoBehaviour
     [Tooltip("FWD: Only apply motor torque to the front wheels for a front-wheel drive car (normal cars)\r\n RWD: Only apply motor torque to the rear wheels for a rear-wheel drive car (sports cars, this allow drifting)\r\n AWD: Apply motor torque to all wheels for an all-wheel drive car (off-road vehicles, SUVs)s")]
     public DriveType driveType = DriveType.RWD;
     public float rbMass = 1500f;
-    public float maxAcceleration = 30f;
+    public float maxAcceleration = 1500f;
     public float brakeTorque = 1000f;
     public float linearDrag = 0.1f;
     [Tooltip("Soft brake torque applied when there is no input")]
@@ -66,6 +66,7 @@ public class DriveController : MonoBehaviour
     public float steerSpeed = 0.3f;
     public Vector3 centerOfMass;
     public List<Wheel> wheels;
+    public static float forwardSpeed { get; private set; }
 
     private Rigidbody carRb;
     private bool isAccelerating;
@@ -141,7 +142,7 @@ public class DriveController : MonoBehaviour
     private void FixedUpdate()
     {
         UpdateDrive();
-        Steer();
+        // Steer();
     }
 
     private void setupWheelPhysics()
@@ -158,45 +159,43 @@ public class DriveController : MonoBehaviour
     {
         if (wheels == null || wheels.Count == 0) return;
 
-        float forwardSpeed = Vector3.Dot(carRb.linearVelocity, transform.forward);
+        // Get the speed in the forward direction of the car in m/s
+        forwardSpeed = Vector3.Dot(carRb.linearVelocity, transform.forward);
+        
 
         if (isBraking && forwardSpeed > stopSpeedThreshold)
         {
+            // Moving forward: brake
             NotifyBrakeState(true);
             NotifyAccelerationState(false);
-
-            // Moving forward: brake
             SetDriveTorque(0f, brakeTorque);
         }
         else if (isBraking)
         {
+            // Stopped or moving backward: reverse
             NotifyBrakeState(true);
             NotifyAccelerationState(false);
-
-            // Stopped or moving backward: reverse
             SetDriveTorque(-maxAcceleration, 0f);
         }
         else if (isAccelerating)
         {
+            // Accelerating: apply forward torque
             NotifyBrakeState(false);
             NotifyAccelerationState(true);
-
             SetDriveTorque(maxAcceleration, 0f);
         }
         else if (Mathf.Abs(forwardSpeed) < stopSpeedThreshold)
         {
+            // No input and nearly stopped: hold the car
             NotifyBrakeState(false);
             NotifyAccelerationState(false);
-
-            // No input and nearly stopped: hold the car
             SetDriveTorque(0f, brakeTorque);
         }
         else
         {
+            // No input: coast with soft braking
             NotifyBrakeState(false);
             NotifyAccelerationState(false);
-
-            // No input: coast with soft braking
             SetDriveTorque(0f, coastBrakeTorque);
         }
     }
