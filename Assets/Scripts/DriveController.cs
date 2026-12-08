@@ -92,7 +92,7 @@ public class DriveController : MonoBehaviour
     };
 
     public event Action OnAccelerated;
-    public event Action OnDecelerated;
+    public event Action OnAcceleratorReleased;
     public event Action OnBraked;
     public event Action OnBrakeReleased;
 
@@ -165,7 +165,7 @@ public class DriveController : MonoBehaviour
 
         if (isBraking && forwardSpeed > stopSpeedThreshold)
         {
-            // Moving forward: brake
+            // Moving forward and braking: brake
             NotifyBrakeState(true);
             NotifyAccelerationState(false);
             SetDriveTorque(0f, brakeTorque);
@@ -226,7 +226,7 @@ public class DriveController : MonoBehaviour
         }
         else
         {
-            OnDecelerated?.Invoke();
+            OnAcceleratorReleased?.Invoke();
         }
     }
 

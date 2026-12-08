@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine.UI;
 
 
-public class YoutubeVisualsManager : MonoBehaviour
+public class StraightRoadHandlingTest : MonoBehaviour
 {
     [Header("Images of pedals")]
     [SerializeField] private DriveController driveController;
@@ -20,7 +20,12 @@ public class YoutubeVisualsManager : MonoBehaviour
 
     private float SpeedKmh;
     private bool started = false;
-    private bool releasedAccelerator = false;
+    private bool measuringDeceleration = false;
+    private float decelerationDistance = 0f;
+    private Vector3 lastDecelerationPosition;
+    private bool measuringBrake = false;
+    private float brakeDistance = 0f;
+    private Vector3 lastBrakePosition;
     private float timer = 0f;
 
     private void Awake()
@@ -45,6 +50,7 @@ public class YoutubeVisualsManager : MonoBehaviour
     {
         UpdateSpeed();
         UpdateDecelerationText();
+        UpdateBrakeText();
     }
 
     private void OnEnable()
@@ -52,7 +58,7 @@ public class YoutubeVisualsManager : MonoBehaviour
         if (driveController == null) return;
 
         driveController.OnAccelerated += Accelerate;
-        driveController.OnDecelerated += Decelerate;
+        driveController.OnAcceleratorReleased += ReleaseAccelerator;
         driveController.OnBraked += Brake;
         driveController.OnBrakeReleased += ReleaseBrake;
     }
@@ -62,7 +68,7 @@ public class YoutubeVisualsManager : MonoBehaviour
         if (driveController == null) return;
 
         driveController.OnAccelerated -= Accelerate;
-        driveController.OnDecelerated -= Decelerate;
+        driveController.OnAcceleratorReleased -= ReleaseAccelerator;
         driveController.OnBraked -= Brake;
         driveController.OnBrakeReleased -= ReleaseBrake;
     }
@@ -79,21 +85,25 @@ public class YoutubeVisualsManager : MonoBehaviour
     public void Accelerate()
     {
         started = true;
+        measuringDeceleration = false;
+        measuringBrake = false;
         accelerateImage.SetActive(true);
         decelerateImage.SetActive(false);
     }
 
-    public void Decelerate()
+    public void ReleaseAccelerator()
     {
-        releasedAccelerator = true;
         accelerateImage.SetActive(false);
         decelerateImage.SetActive(true);
+        StartDecelerationMeasurement();
     }
 
     public void Brake()
     {
+        measuringDeceleration = false;
         brakingImage.SetActive(true);
         releaseBrakeImage.SetActive(false);
+        StartBrakeMeasurement();
     }
 
     public void ReleaseBrake()
@@ -118,12 +128,57 @@ public class YoutubeVisualsManager : MonoBehaviour
         speedText.text = $"Velocidad: {SpeedKmh:F1} km/h";
     }
 
+    private void StartDecelerationMeasurement()
+    {
+        if (driveController == null) return;
+
+        measuringDeceleration = true;
+        decelerationDistance = 0f;
+        lastDecelerationPosition = driveController.transform.position;
+        deccelerateMetersText.text = "Distancia de desaceleración: 0.0 m";
+    }
+
     private void UpdateDecelerationText()
     {
-        if (started && releasedAccelerator)
+        if (!measuringDeceleration || driveController == null) return;
+
+        Vector3 currentPosition = driveController.transform.position;
+        decelerationDistance += Vector3.Distance(currentPosition, lastDecelerationPosition);
+        lastDecelerationPosition = currentPosition;
+
+        deccelerateMetersText.text = $"Distancia de desaceleración: {decelerationDistance:F1} m";
+
+        // Stop measuring when the car is effectively stopped
+        if (Mathf.Abs(DriveController.forwardSpeed) <= 0.1f)
         {
-            float decelerateDistance = DriveController.forwardSpeed * timer;
-            deccelerateMetersText.text = $"Distancia de desaceleraci�n: {decelerateDistance:F1} mts";
+            measuringDeceleration = false;
+        }
+    }
+
+    private void StartBrakeMeasurement()
+    {
+        if (driveController == null) return;
+
+        measuringBrake = true;
+        brakeDistance = 0f;
+        lastBrakePosition = driveController.transform.position;
+        brakeMetersText.text = "Distancia de frenado: 0.0 m";
+    }
+
+    private void UpdateBrakeText()
+    {
+        if (!measuringBrake || driveController == null) return;
+
+        Vector3 currentPosition = driveController.transform.position;
+        brakeDistance += Vector3.Distance(currentPosition, lastBrakePosition);
+        lastBrakePosition = currentPosition;
+
+        brakeMetersText.text = $"Distancia de frenado: {brakeDistance:F1} m";
+
+        // Stop measuring when the car is effectively stopped
+        if (Mathf.Abs(DriveController.forwardSpeed) <= 0.1f)
+        {
+            measuringBrake = false;
         }
     }
 }

@@ -841,6 +841,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7686041873527366578}
   - component: {fileID: 3277970225723660863}
+  - component: {fileID: 6792831376161363948}
   - component: {fileID: 3490498477285057936}
   m_Layer: 0
   m_Name: Player-sport
@@ -881,15 +882,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   driveType: 1
   rbMass: 350
-  maxAcceleration: 3000
+  maxAcceleration: 1500
   brakeTorque: 6000
-  linearDrag: 0.1
+  linearDrag: 0.02
   coastBrakeTorque: 1000
   stopSpeedThreshold: 10
   turnSensitivity: 0.1
   maxSteerAngle: 80
   steerSpeed: 0.5
-  centerOfMass: {x: 0, y: 0, z: 0}
+  centerOfMass: {x: 0, y: -0.5, z: 0}
   wheels:
   - wheelModel: {fileID: 5406784586129791554}
     wheelCollider: {fileID: 9180850499531960998}
@@ -908,17 +909,34 @@ MonoBehaviour:
     extremumValue: 1
     asymptoteSlip: 0.8
     asymptoteValue: 0.5
-    stiffness: 1
+    stiffness: 3
   sidewaysFriction:
     extremumSlip: 0.2
     extremumValue: 1
     asymptoteSlip: 0.5
     asymptoteValue: 0.75
-    stiffness: 1
+    stiffness: 3
+--- !u!114 &6792831376161363948
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5669594129994475434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f534146e9534d04ebf6d22ad4b51bcf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::YoutubeVisualsManager
+  driveController: {fileID: 0}
   accelerateImage: {fileID: 0}
   decelerateImage: {fileID: 0}
   brakingImage: {fileID: 0}
   releaseBrakeImage: {fileID: 0}
+  timeText: {fileID: 0}
+  speedText: {fileID: 0}
+  deccelerateMetersText: {fileID: 0}
+  brakeMetersText: {fileID: 0}
 --- !u!54 &3490498477285057936
 Rigidbody:
   m_ObjectHideFlags: 0
