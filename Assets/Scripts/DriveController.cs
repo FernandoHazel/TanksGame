@@ -54,11 +54,14 @@ public class DriveController : MonoBehaviour
     public DriveType driveType = DriveType.RWD;
     public float rbMass = 1500f;
     public float maxAcceleration = 1500f;
+    public float maxReverseAcceleration = 500f;
+    [Tooltip("Maximum speed in km/h when driving in reverse")]
+    public float maxReverseSpeed = 25f;
     public float brakeTorque = 1000f;
     public float linearDrag = 0.1f;
     [Tooltip("Soft brake torque applied when there is no input")]
     public float coastBrakeTorque = 150f;
-    [Tooltip("Speed (m/s) below which the car is considered stopped")]
+    [Tooltip("Speed (km/h) below which the car is considered stopped")]
     public float stopSpeedThreshold = 0.5f;
     [Tooltip("Simulated air resistance, assigned to Rigidbody.linearDamping")]
     public float turnSensitivity = 1f;
@@ -71,6 +74,8 @@ public class DriveController : MonoBehaviour
     private Rigidbody carRb;
     private bool isAccelerating;
     private bool isBraking;
+    [SerializeField]
+    private float speedKmh;
 
     [Header("Wheels Friction curves")]
     public FrictionSettings forwardFriction = new FrictionSettings
@@ -161,9 +166,10 @@ public class DriveController : MonoBehaviour
 
         // Get the speed in the forward direction of the car in m/s
         forwardSpeed = Vector3.Dot(carRb.linearVelocity, transform.forward);
-        
+        speedKmh = forwardSpeed * 3.6f; // Convert to km/h
 
-        if (isBraking && forwardSpeed > stopSpeedThreshold)
+
+        if (isBraking && speedKmh > stopSpeedThreshold)
         {
             // Moving forward and braking: brake
             NotifyBrakeState(true);
@@ -175,7 +181,16 @@ public class DriveController : MonoBehaviour
             // Stopped or moving backward: reverse
             NotifyBrakeState(true);
             NotifyAccelerationState(false);
-            SetDriveTorque(-maxAcceleration, 0f);
+
+            // If the car is moving backward faster than the max reverse speed, stop applying reverse torque
+            if (speedKmh < -maxReverseSpeed)
+            {
+                SetDriveTorque(0f, 0f);
+            }
+            else
+            {
+                SetDriveTorque(-maxReverseAcceleration, 0f);
+            }
         }
         else if (isAccelerating)
         {
@@ -184,7 +199,7 @@ public class DriveController : MonoBehaviour
             NotifyAccelerationState(true);
             SetDriveTorque(maxAcceleration, 0f);
         }
-        else if (Mathf.Abs(forwardSpeed) < stopSpeedThreshold)
+        else if (Mathf.Abs(speedKmh) < stopSpeedThreshold)
         {
             // No input and nearly stopped: hold the car
             NotifyBrakeState(false);
