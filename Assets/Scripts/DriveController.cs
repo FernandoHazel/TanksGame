@@ -69,13 +69,12 @@ public class DriveController : MonoBehaviour
     public float steerSpeed = 0.3f;
     public Vector3 centerOfMass;
     public List<Wheel> wheels;
-    public static float forwardSpeed { get; private set; }
+    private float forwardSpeed;
+    public static float speedKmh { get; private set; }
 
     private Rigidbody carRb;
     private bool isAccelerating;
     private bool isBraking;
-    [SerializeField]
-    private float speedKmh;
 
     [Header("Wheels Friction curves")]
     public FrictionSettings forwardFriction = new FrictionSettings

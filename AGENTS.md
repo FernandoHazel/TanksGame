@@ -15,6 +15,7 @@
 
 ## Repo conventions / gotchas
 - Follow existing C# style in nearby files: Unity MonoBehaviour patterns, PascalCase types/methods, serialized fields in Inspector; comments/strings may be Spanish and existing naming/typos (`Loose`, etc.) exist—don't churn/rename behavior casually.
+- Speed-related gameplay values/config/UI should use **km/h** as the primary unit (not m/s) for readability. Keep internal physics in m/s only when required by Unity/Rigidbody math, but expose/tune/compare speeds in km/h (convert at the boundary).
 - Build Settings (`ProjectSettings/EditorBuildSettings.asset`) still reference missing `Assets/Scenes/1.unity` and `2.unity`; fix only when working on build/scene config.
 - This is a prototype; many systems are placeholders (e.g. `GameManager`/`UIManager` flow). Verify scene/prefab wiring in Unity before assuming code-only fixes are sufficient.
 - There are no repo-defined automated test/lint scripts; validation is usually opening `Control Prototype` and Play Mode / targeted Unity CLI checks.

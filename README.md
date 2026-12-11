@@ -17,6 +17,11 @@ La idea del juego es combinar conducción y exploración en escenarios pensados 
 - **Cámara de seguimiento** para el vehículo.
 - **Prefabs base** del prototipo (vehículo del jugador, cámara, canvas y GameManager).
 
+## Convención de unidades
+
+- La velocidad del vehículo/juego se maneja y se muestra en **km/h** (no en m/s) para facilitar lectura y ajuste.
+- La física interna de Unity puede usar m/s cuando sea necesario, pero la conversión se hace al exponer/configurar valores en gameplay/UI.
+
 ## Controles
 
 Acciones definidas en `Assets/Settings/PlayerControls.inputactions`.

@@ -6,7 +6,8 @@ using UnityEngine.UI;
 public class StraightRoadHandlingTest : MonoBehaviour
 {
     [Header("Images of pedals")]
-    [SerializeField] private DriveController driveController;
+    [SerializeField] 
+    private DriveController driveController;
     public GameObject accelerateImage;
     public GameObject decelerateImage;
     public GameObject brakingImage;
@@ -124,8 +125,7 @@ public class StraightRoadHandlingTest : MonoBehaviour
     private void UpdateSpeed()
     {
         // Update the speed text with the current speed in km/h
-        SpeedKmh = DriveController.forwardSpeed * 3.6f; // Convert to km/h
-        speedText.text = $"Velocidad: {SpeedKmh:F1} km/h";
+        speedText.text = $"Velocidad: {DriveController.speedKmh:F1} km/h";
     }
 
     private void StartDecelerationMeasurement()
@@ -149,7 +149,7 @@ public class StraightRoadHandlingTest : MonoBehaviour
         deccelerateMetersText.text = $"Distancia de desaceleración: {decelerationDistance:F1} m";
 
         // Stop measuring when the car is effectively stopped
-        if (Mathf.Abs(DriveController.forwardSpeed) <= 0.1f)
+        if (Mathf.Abs(DriveController.speedKmh) <= 0.1f)
         {
             measuringDeceleration = false;
         }
@@ -176,7 +176,7 @@ public class StraightRoadHandlingTest : MonoBehaviour
         brakeMetersText.text = $"Distancia de frenado: {brakeDistance:F1} m";
 
         // Stop measuring when the car is effectively stopped
-        if (Mathf.Abs(DriveController.forwardSpeed) <= 0.1f)
+        if (Mathf.Abs(DriveController.speedKmh) <= 0.1f)
         {
             measuringBrake = false;
         }
