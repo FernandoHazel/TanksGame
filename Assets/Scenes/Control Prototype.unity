@@ -1595,7 +1595,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Limitamos la velocidad de la reversa a 25 km/h.
+  m_text: "Ya desacelera al soltar el acelerador. El coast torque se multiplica por
+    la velocidad (Aunque a\xFAn hace una frenada un poco fuerte)"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5840,7 +5841,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3277970225723660863, guid: df82ee1a11d6440478b68295af5c5d3c, type: 3}
       propertyPath: brakeTorque
-      value: 3000
+      value: 1500
+      objectReference: {fileID: 0}
+    - target: {fileID: 3277970225723660863, guid: df82ee1a11d6440478b68295af5c5d3c, type: 3}
+      propertyPath: coastMultiplier
+      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 3277970225723660863, guid: df82ee1a11d6440478b68295af5c5d3c, type: 3}
       propertyPath: maxReverseSpeed
@@ -5848,11 +5853,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3277970225723660863, guid: df82ee1a11d6440478b68295af5c5d3c, type: 3}
       propertyPath: coastBrakeTorque
-      value: 100
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 3277970225723660863, guid: df82ee1a11d6440478b68295af5c5d3c, type: 3}
       propertyPath: stopSpeedThreshold
-      value: 5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5669594129994475434, guid: df82ee1a11d6440478b68295af5c5d3c, type: 3}
       propertyPath: m_Name
@@ -5958,9 +5963,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e60b86e02f61864fbf2e9e01d2580ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  driveController: {fileID: 0}
   engineAudioSource: {fileID: 0}
   engineStartClip: {fileID: 8300000, guid: 2fd56d180bc67d24aaba0ef2320f0cbb, type: 3}
   engineIdleClip: {fileID: 8300000, guid: d7ca9fb5aa30155449192b23d7fb3336, type: 3}
+  idleRpm: 0.2
+  maxSpeedKmh: 120
+  rpmRiseSpeed: 2
+  rpmFallSpeed: 1.2
+  minPitch: 0.8
+  maxPitch: 1.8
+  minVolume: 0.2
+  maxVolume: 1
 --- !u!82 &8305341053770483886
 AudioSource:
   m_ObjectHideFlags: 0

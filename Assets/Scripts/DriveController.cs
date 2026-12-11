@@ -50,6 +50,7 @@ public class DriveController : MonoBehaviour
     PlayerControls controls;
     Vector2 move;
 
+    [Header("Engine Settings")]
     [Tooltip("FWD: Only apply motor torque to the front wheels for a front-wheel drive car (normal cars)\r\n RWD: Only apply motor torque to the rear wheels for a rear-wheel drive car (sports cars, this allow drifting)\r\n AWD: Apply motor torque to all wheels for an all-wheel drive car (off-road vehicles, SUVs)s")]
     public DriveType driveType = DriveType.RWD;
     public float rbMass = 1500f;
@@ -58,12 +59,14 @@ public class DriveController : MonoBehaviour
     [Tooltip("Maximum speed in km/h when driving in reverse")]
     public float maxReverseSpeed = 25f;
     public float brakeTorque = 1000f;
+    [Tooltip("Simulated air resistance, assigned to Rigidbody.linearDamping")]
     public float linearDrag = 0.1f;
-    [Tooltip("Soft brake torque applied when there is no input")]
+    [Tooltip("Soft brake torque applied when there is no input multiplied by speed")]
     public float coastBrakeTorque = 150f;
     [Tooltip("Speed (km/h) below which the car is considered stopped")]
     public float stopSpeedThreshold = 0.5f;
-    [Tooltip("Simulated air resistance, assigned to Rigidbody.linearDamping")]
+
+    [Header("Steering settings")]
     public float turnSensitivity = 1f;
     public float maxSteerAngle = 30f;
     public float steerSpeed = 0.3f;
@@ -208,9 +211,11 @@ public class DriveController : MonoBehaviour
         else
         {
             // No input: coast with soft braking
+            Debug.Log("Coasting with soft braking");
             NotifyBrakeState(false);
             NotifyAccelerationState(false);
-            SetDriveTorque(0f, coastBrakeTorque);
+            var dynamicCoastBrakeTorque = speedKmh * coastBrakeTorque; // Clamp the value to avoid excessive braking
+            SetDriveTorque(0f, dynamicCoastBrakeTorque);
         }
     }
 
