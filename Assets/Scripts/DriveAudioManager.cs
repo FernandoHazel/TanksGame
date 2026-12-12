@@ -1,16 +1,16 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class DriveAudioManager : MonoBehaviour
 {
-    [SerializeField]
     private DriveController driveController;
-    [SerializeField]
-    private AudioSource engineAudioSource;
-    [SerializeField]
-    private AudioClip engineStartClip;
-    [SerializeField]
-    private AudioClip engineIdleClip;
+    [SerializeField] private AudioSource engineAudioSource;
+    [SerializeField] private AudioSource tiresAudioSource;
+    [SerializeField] private AudioClip engineStartClip;
+    [SerializeField] private AudioClip engineIdleClip;
+    [FormerlySerializedAs("BrakeClip")]
+    [SerializeField] private AudioClip brakeClip;
 
     [Header("RPM / Pitch simulation")]
     [SerializeField] private float idleRpm = 0.2f;
@@ -22,20 +22,21 @@ public class DriveAudioManager : MonoBehaviour
     [SerializeField] private float minVolume = 0.2f;
     [SerializeField] private float maxVolume = 1f;
 
+    [Header("Brake SFX")]
+    [SerializeField] private float minSpeedToBrake = 5f;
+    [SerializeField] private float brakeVolume = 1f;
+    [SerializeField] private float brakeFadeOutDuration = 0.15f;
+
     private float currentRpm;
     private bool isAccelerating;
     private bool engineRunning;
+    private Coroutine brakeFadeCoroutine;
 
     private void Awake()
     {
         if (driveController == null)
         {
             driveController = FindFirstObjectByType<DriveController>();
-        }
-
-        if (engineAudioSource == null)
-        {
-            engineAudioSource = GetComponent<AudioSource>();
         }
     }
 
@@ -45,6 +46,8 @@ public class DriveAudioManager : MonoBehaviour
 
         driveController.OnAccelerated += Accelerate;
         driveController.OnAcceleratorReleased += ReleaseAccelerator;
+        driveController.OnBraked += Brake;
+        driveController.OnBrakeReleased += ReleaseBrake;
     }
 
     private void OnDisable()
@@ -53,6 +56,8 @@ public class DriveAudioManager : MonoBehaviour
 
         driveController.OnAccelerated -= Accelerate;
         driveController.OnAcceleratorReleased -= ReleaseAccelerator;
+        driveController.OnBraked -= Brake;
+        driveController.OnBrakeReleased -= ReleaseBrake;
     }
 
     private IEnumerator Start()
@@ -65,7 +70,7 @@ public class DriveAudioManager : MonoBehaviour
             engineAudioSource.clip = engineStartClip;
             engineAudioSource.loop = false;
             engineAudioSource.Play();
-            yield return new WaitForSeconds(Mathf.Max(0f, engineStartClip.length - 1.8f));
+            yield return new WaitForSeconds(Mathf.Max(0f, engineStartClip.length - 2f));
         }
 
         if (engineIdleClip != null)
@@ -92,11 +97,11 @@ public class DriveAudioManager : MonoBehaviour
     {
         float speedFactor = Mathf.Clamp01(Mathf.Abs(DriveController.speedKmh) / maxSpeedKmh);
 
-        // Simulated RPM: follows speed, keeps an idle baseline, and reacts a bit to throttle.
-        float targetRpm = Mathf.Max(idleRpm, speedFactor);
+        // Simulated RPM: only rev up while throttle is pressed.
+        float targetRpm = idleRpm;
         if (isAccelerating)
         {
-            targetRpm = Mathf.Clamp01(Mathf.Max(targetRpm, speedFactor + 0.15f));
+            targetRpm = Mathf.Clamp01(Mathf.Max(idleRpm, speedFactor + 0.15f));
         }
 
         float rpmSpeed = targetRpm > currentRpm ? rpmRiseSpeed : rpmFallSpeed;
@@ -117,5 +122,58 @@ public class DriveAudioManager : MonoBehaviour
     private void ReleaseAccelerator()
     {
         isAccelerating = false;
+    }
+
+    private void Brake()
+    {
+        if (tiresAudioSource == null || brakeClip == null) return;
+        if (DriveController.speedKmh < minSpeedToBrake) return; // Only fade out if the car is moving fast enough to avoid abrupt sound cut-off
+
+        if (brakeFadeCoroutine != null)
+        {
+            StopCoroutine(brakeFadeCoroutine);
+            brakeFadeCoroutine = null;
+        }
+
+        tiresAudioSource.clip = brakeClip;
+        tiresAudioSource.loop = true;
+        tiresAudioSource.volume = brakeVolume;
+
+        if (!tiresAudioSource.isPlaying)
+        {
+            tiresAudioSource.Play();
+        }
+    }
+
+    private void ReleaseBrake()
+    {
+        if (tiresAudioSource == null) return;
+        if (!tiresAudioSource.isPlaying || tiresAudioSource.clip != brakeClip) return;
+
+        if (brakeFadeCoroutine != null)
+        {
+            StopCoroutine(brakeFadeCoroutine);
+        }
+
+        brakeFadeCoroutine = StartCoroutine(FadeOutBrake());
+    }
+
+    private IEnumerator FadeOutBrake()
+    {
+        float startVolume = tiresAudioSource.volume;
+        float fadeDuration = Mathf.Max(0.01f, brakeFadeOutDuration);
+        float elapsed = 0f;
+
+        while (elapsed < fadeDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / fadeDuration);
+            tiresAudioSource.volume = Mathf.Lerp(startVolume, 0f, t);
+            yield return null;
+        }
+
+        tiresAudioSource.Stop();
+        tiresAudioSource.volume = brakeVolume;
+        brakeFadeCoroutine = null;
     }
 }

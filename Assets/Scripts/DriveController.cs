@@ -20,16 +20,14 @@ public class DriveController : MonoBehaviour
         Rear
     }
 
-    [Serializable]
-    public struct Wheel
+    [Serializable] public struct Wheel
     {
         public GameObject wheelModel;
         public WheelCollider wheelCollider;
         public Axel axel;
     }
 
-    [Serializable]
-    public struct FrictionSettings
+    [Serializable] public struct FrictionSettings
     {
         public float extremumSlip;
         public float extremumValue;
@@ -61,8 +59,10 @@ public class DriveController : MonoBehaviour
     public float brakeTorque = 1000f;
     [Tooltip("Simulated air resistance, assigned to Rigidbody.linearDamping")]
     public float linearDrag = 0.1f;
-    [Tooltip("Soft brake torque applied when there is no input multiplied by speed")]
+    [Tooltip("Soft brake torque applied when there is no input, multiplied by speed (km/h)")]
     public float coastBrakeTorque = 150f;
+    [Tooltip("Maximum brake torque used while coasting")]
+    public float maxCoastBrakeTorque = 800f;
     [Tooltip("Speed (km/h) below which the car is considered stopped")]
     public float stopSpeedThreshold = 0.5f;
 
@@ -149,7 +149,7 @@ public class DriveController : MonoBehaviour
     private void FixedUpdate()
     {
         UpdateDrive();
-        // Steer();
+        Steer();
     }
 
     private void setupWheelPhysics()
@@ -206,15 +206,15 @@ public class DriveController : MonoBehaviour
             // No input and nearly stopped: hold the car
             NotifyBrakeState(false);
             NotifyAccelerationState(false);
-            SetDriveTorque(0f, brakeTorque);
+            SetDriveTorque(0f, coastBrakeTorque);
         }
         else
         {
             // No input: coast with soft braking
-            Debug.Log("Coasting with soft braking");
             NotifyBrakeState(false);
             NotifyAccelerationState(false);
-            var dynamicCoastBrakeTorque = speedKmh * coastBrakeTorque; // Clamp the value to avoid excessive braking
+            // Apply a dynamic brake torque based on the current speed, clamped to avoid excessive braking
+            float dynamicCoastBrakeTorque = Mathf.Clamp(Mathf.Abs(speedKmh) * coastBrakeTorque, 0f, maxCoastBrakeTorque);
             SetDriveTorque(0f, dynamicCoastBrakeTorque);
         }
     }
