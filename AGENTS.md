@@ -12,6 +12,9 @@
 - For AI-agent/CLI-to-Editor connection, the project must have `com.unity.pipeline` resolved and the target Editor open; verify with `unity status --project-path <repo>` (state `ready`). If missing, install with `unity pipeline install --project-path <repo>`.
 - Ask before running destructive or security-sensitive commands (deletes/cleanup, force operations, credential/auth/publish/install actions with side effects).
 - `AGENTS.md` should be tracked. Do not commit generated spec files/configs (e.g. `.kiro/specs/`, other agent-generated local config) unless the user explicitly asks.
+- Read `MEMORY.md` for project memory between sessions; it is a concise summary of the current state, decisions, and next steps. Avoid repeating or duplicating information in `AGENTS.md` unless necessary for context.
+- Always update `MEMORY.md` with any new decisions, learnings, or next steps. This ensures continuity and clarity for future sessions.
+- Always use km/h for speed-related gameplay values/config/UI for readability. Keep internal physics in m/s only when required by Unity/Rigidbody math, but expose/tune/compare speeds in km/h (convert at the boundary).
 
 ## Repo conventions / gotchas
 - Follow existing C# style in nearby files: Unity MonoBehaviour patterns, PascalCase types/methods, serialized fields in Inspector; comments/strings may be Spanish and existing naming/typos (`Loose`, etc.) exist—don't churn/rename behavior casually.
