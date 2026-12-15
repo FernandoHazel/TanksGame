@@ -20,6 +20,8 @@ public class StraightRoadHandlingTest : MonoBehaviour
     public TextMeshProUGUI speedText;
     public TextMeshProUGUI deccelerateMetersText;
     public TextMeshProUGUI brakeMetersText;
+    public TextMeshProUGUI brakeInputText;
+    public TextMeshProUGUI accelerationInputText;
 
     private DriveController driveController;
     private bool started = false;
@@ -30,6 +32,8 @@ public class StraightRoadHandlingTest : MonoBehaviour
     private float brakeDistance = 0f;
     private Vector3 lastBrakePosition;
     private float timer = 0f;
+    private float accelerateInput;
+    private float brakeInput;
 
     // Steering variables
     PlayerControls controls;
@@ -49,6 +53,12 @@ public class StraightRoadHandlingTest : MonoBehaviour
         controls.Player.Move.performed += ctx => move =
     ctx.ReadValue<Vector2>();
         controls.Player.Move.canceled += ctx => move = Vector2.zero;
+
+        // Set up input callbacks for acceleration and braking
+        controls.Player.Accelerate.performed += ctx => accelerateInput = ctx.ReadValue<float>();
+        controls.Player.Accelerate.canceled += ctx => accelerateInput = 0f;
+        controls.Player.Brake.performed += ctx => brakeInput = ctx.ReadValue<float>();
+        controls.Player.Brake.canceled += ctx => brakeInput = 0f;
     }
 
     private void Start()
@@ -67,6 +77,7 @@ public class StraightRoadHandlingTest : MonoBehaviour
         UpdateDecelerationText();
         UpdateBrakeText();
         Steer();
+        UpdateAccelerationBrakeTexts();
     }
 
     private void OnEnable()
@@ -143,6 +154,15 @@ public class StraightRoadHandlingTest : MonoBehaviour
     {
         // Update the speed text with the current speed in km/h
         speedText.text = $"Velocidad: {driveController.speedKmh:F1} km/h";
+    }
+
+    private void UpdateAccelerationBrakeTexts()
+    {
+        if (brakeInputText == null || accelerationInputText == null) return;
+        // Update the brake input text
+        brakeInputText.text = $"Input de freno: {brakeInput:F2}";
+        // Update the acceleration input text
+        accelerationInputText.text = $"Input de aceleración: {accelerateInput:F2}";
     }
 
     private void StartDecelerationMeasurement()

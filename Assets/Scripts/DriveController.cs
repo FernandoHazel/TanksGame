@@ -77,8 +77,8 @@ public class DriveController : MonoBehaviour
     public float steerAngle { get; private set; }
 
     private Rigidbody carRb;
-    private bool isAccelerating;
-    private bool isBraking;
+    private float accelerateInput;
+    private float brakeInput;
 
     [Header("Wheels Friction curves")]
     public FrictionSettings forwardFriction = new FrictionSettings
@@ -117,10 +117,10 @@ public class DriveController : MonoBehaviour
         controls.Player.Move.canceled += ctx => move = Vector2.zero;
 
         // Set up input callbacks for acceleration and braking
-        controls.Player.Accelerate.performed += ctx => isAccelerating = true;
-        controls.Player.Accelerate.canceled += ctx => isAccelerating = false;
-        controls.Player.Brake.performed += ctx => isBraking = true;
-        controls.Player.Brake.canceled += ctx => isBraking = false;
+        controls.Player.Accelerate.performed += ctx => accelerateInput = ctx.ReadValue<float>();
+        controls.Player.Accelerate.canceled += ctx => accelerateInput = 0f;
+        controls.Player.Brake.performed += ctx => brakeInput = ctx.ReadValue<float>();
+        controls.Player.Brake.canceled += ctx => brakeInput = 0f;
     }
 
     private void OnEnable()
@@ -171,13 +171,16 @@ public class DriveController : MonoBehaviour
         forwardSpeed = Vector3.Dot(carRb.linearVelocity, transform.forward);
         speedKmh = forwardSpeed * 3.6f; // Convert to km/h
 
+        var isAccelerating = accelerateInput > 0.01f;
+        var isBraking = brakeInput > 0.01f;
+
 
         if (isBraking && speedKmh > stopSpeedThreshold)
         {
             // Moving forward and braking: brake
             NotifyBrakeState(true);
             NotifyAccelerationState(false);
-            SetDriveTorque(0f, brakeTorque);
+            SetDriveTorque(0f, brakeTorque * brakeInput);
         }
         else if (isBraking)
         {
@@ -192,7 +195,7 @@ public class DriveController : MonoBehaviour
             }
             else
             {
-                SetDriveTorque(-maxReverseAcceleration, 0f);
+                SetDriveTorque(-maxReverseAcceleration * brakeInput, 0f);
             }
         }
         else if (isAccelerating)
@@ -200,7 +203,7 @@ public class DriveController : MonoBehaviour
             // Accelerating: apply forward torque
             NotifyBrakeState(false);
             NotifyAccelerationState(true);
-            SetDriveTorque(maxAcceleration, 0f);
+            SetDriveTorque(maxAcceleration * accelerateInput, 0f);
         }
         else if (Mathf.Abs(speedKmh) < stopSpeedThreshold)
         {
