@@ -5,60 +5,17 @@ using static DriveController;
 
 public class DriveController : MonoBehaviour
 {
-    // FWD: Only apply motor torque to the front wheels for a front-wheel drive car (normal cars)
-    // RWD: Only apply motor torque to the rear wheels for a rear-wheel drive car (sports cars, this allow drifting)
-    // AWD: Apply motor torque to all wheels for an all-wheel drive car (off-road vehicles, SUVs)
-    public enum DriveType
-    {
-        FWD,
-        RWD,
-        AWD
-    }
-    public enum Axel
-    {
-        Front,
-        Rear
-    }
-
-    [Serializable] public struct Wheel
-    {
-        public GameObject wheelModel;
-        public WheelCollider wheelCollider;
-        public Axel axel;
-    }
-
-    [Serializable] public struct FrictionSettings
-    {
-        public float extremumSlip;
-        public float extremumValue;
-        public float asymptoteSlip;
-        public float asymptoteValue;
-        public float stiffness;
-
-        public WheelFrictionCurve ToCurve() => new WheelFrictionCurve
-        {
-            extremumSlip = extremumSlip,
-            extremumValue = extremumValue,
-            asymptoteSlip = asymptoteSlip,
-            asymptoteValue = asymptoteValue,
-            stiffness = stiffness
-        };
-    }
-
     PlayerControls controls;
     Vector2 move;
 
     [Header("Engine Settings")]
     [Tooltip("FWD: Only apply motor torque to the front wheels for a front-wheel drive car (normal cars)\r\n RWD: Only apply motor torque to the rear wheels for a rear-wheel drive car (sports cars, this allow drifting)\r\n AWD: Apply motor torque to all wheels for an all-wheel drive car (off-road vehicles, SUVs)s")]
     public DriveType driveType = DriveType.RWD;
-    public float rbMass = 1500f;
     public float maxAcceleration = 1500f;
     public float maxReverseAcceleration = 500f;
     [Tooltip("Maximum speed in km/h when driving in reverse")]
     public float maxReverseSpeed = 25f;
     public float brakeTorque = 1000f;
-    [Tooltip("Simulated air resistance, assigned to Rigidbody.linearDamping")]
-    public float linearDrag = 0.1f;
     [Tooltip("Soft brake torque applied when there is no input, multiplied by speed (km/h)")]
     public float coastBrakeTorque = 150f;
     [Tooltip("Maximum brake torque used while coasting")]
@@ -70,7 +27,8 @@ public class DriveController : MonoBehaviour
     public float turnSensitivity = 1f;
     public float maxSteerAngle = 30f;
     public float steerSpeed = 0.3f;
-    public Vector3 centerOfMass;
+    [Tooltip("The speed (km/h) at which the maximum steer angle is reduced to zero")]
+    public float steerLimitDivider = 200f;
     public List<Wheel> wheels;
     private float forwardSpeed;
     public float speedKmh { get; private set; }
@@ -136,9 +94,6 @@ public class DriveController : MonoBehaviour
     private void Start()
     {
         carRb = GetComponent<Rigidbody>();
-        carRb.centerOfMass = centerOfMass;
-        carRb.mass = rbMass;
-        carRb.linearDamping = linearDrag;
         setupWheelPhysics();
     }
 
@@ -271,13 +226,17 @@ public class DriveController : MonoBehaviour
 
     private void Steer()
     {
+        float speedFactor = steerLimitDivider > 0f
+            ? 1f - Mathf.Clamp01(Mathf.Abs(speedKmh) / steerLimitDivider)
+            : 1f;
+        float dynamicMaxSteerAngle = maxSteerAngle * speedFactor;
+
         foreach (var wheel in wheels)
         {
-            if (wheel.axel == Axel.Front)
-            {
-                steerAngle = move.x * turnSensitivity * maxSteerAngle;
-                wheel.wheelCollider.steerAngle = Mathf.Lerp(wheel.wheelCollider.steerAngle, steerAngle, steerSpeed);
-            }
+            if (wheel.axel != Axel.Front) continue;
+
+            steerAngle = move.x * turnSensitivity * dynamicMaxSteerAngle;
+            wheel.wheelCollider.steerAngle = Mathf.Lerp(wheel.wheelCollider.steerAngle, steerAngle, steerSpeed);
         }
     }
 

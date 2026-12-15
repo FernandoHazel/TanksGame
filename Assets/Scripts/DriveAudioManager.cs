@@ -127,7 +127,8 @@ public class DriveAudioManager : MonoBehaviour
     private void Brake()
     {
         if (tiresAudioSource == null || brakeClip == null) return;
-        if (driveController.speedKmh < minSpeedToBrake) return; // Only fade out if the car is moving fast enough to avoid abrupt sound cut-off
+        // Only fade out if the car is moving fast enough to avoid abrupt sound cut-off
+        if (Mathf.Abs(driveController.speedKmh) < minSpeedToBrake) return; 
 
         if (brakeFadeCoroutine != null)
         {
