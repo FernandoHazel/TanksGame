@@ -1,17 +1,19 @@
-using UnityEngine;
 using TMPro;
+using UnityEngine;
 using UnityEngine.UI;
+using static DriveController;
 
 
 public class StraightRoadHandlingTest : MonoBehaviour
 {
-    [Header("Images of pedals")]
-    [SerializeField] 
-    private DriveController driveController;
+    [Header("Images of pedals and steering wheel")]
+    public GameObject steeringWheelImage;
     public GameObject accelerateImage;
     public GameObject decelerateImage;
     public GameObject brakingImage;
     public GameObject releaseBrakeImage;
+    public float maxSteeringWheelAngle = 180f;
+    public float steeringWheelSmoothSpeed = 10f;
 
     [Header("Handling speed variables")]
     public TextMeshProUGUI timeText;
@@ -19,7 +21,7 @@ public class StraightRoadHandlingTest : MonoBehaviour
     public TextMeshProUGUI deccelerateMetersText;
     public TextMeshProUGUI brakeMetersText;
 
-    private float SpeedKmh;
+    private DriveController driveController;
     private bool started = false;
     private bool measuringDeceleration = false;
     private float decelerationDistance = 0f;
@@ -29,12 +31,24 @@ public class StraightRoadHandlingTest : MonoBehaviour
     private Vector3 lastBrakePosition;
     private float timer = 0f;
 
+    // Steering variables
+    PlayerControls controls;
+    Vector2 move;
+    private float currentSteeringWheelAngle;
+
     private void Awake()
     {
+        controls = new PlayerControls();
+
         if (driveController == null)
         {
             driveController = FindFirstObjectByType<DriveController>();
         }
+
+        // Set up input callbacks for steering
+        controls.Player.Move.performed += ctx => move =
+    ctx.ReadValue<Vector2>();
+        controls.Player.Move.canceled += ctx => move = Vector2.zero;
     }
 
     private void Start()
@@ -52,11 +66,13 @@ public class StraightRoadHandlingTest : MonoBehaviour
         UpdateSpeed();
         UpdateDecelerationText();
         UpdateBrakeText();
+        Steer();
     }
 
     private void OnEnable()
     {
         if (driveController == null) return;
+        controls.Player.Enable();
 
         driveController.OnAccelerated += Accelerate;
         driveController.OnAcceleratorReleased += ReleaseAccelerator;
@@ -67,6 +83,7 @@ public class StraightRoadHandlingTest : MonoBehaviour
     private void OnDisable()
     {
         if (driveController == null) return;
+        controls.Player.Disable();
 
         driveController.OnAccelerated -= Accelerate;
         driveController.OnAcceleratorReleased -= ReleaseAccelerator;
@@ -125,7 +142,7 @@ public class StraightRoadHandlingTest : MonoBehaviour
     private void UpdateSpeed()
     {
         // Update the speed text with the current speed in km/h
-        speedText.text = $"Velocidad: {DriveController.speedKmh:F1} km/h";
+        speedText.text = $"Velocidad: {driveController.speedKmh:F1} km/h";
     }
 
     private void StartDecelerationMeasurement()
@@ -149,7 +166,7 @@ public class StraightRoadHandlingTest : MonoBehaviour
         deccelerateMetersText.text = $"Distancia de desaceleración: {decelerationDistance:F1} m";
 
         // Stop measuring when the car is effectively stopped
-        if (Mathf.Abs(DriveController.speedKmh) <= 0.1f)
+        if (Mathf.Abs(driveController.speedKmh) <= 0.1f)
         {
             measuringDeceleration = false;
         }
@@ -176,9 +193,20 @@ public class StraightRoadHandlingTest : MonoBehaviour
         brakeMetersText.text = $"Distancia de frenado: {brakeDistance:F1} m";
 
         // Stop measuring when the car is effectively stopped
-        if (Mathf.Abs(DriveController.speedKmh) <= 0.1f)
+        if (Mathf.Abs(driveController.speedKmh) <= 0.1f)
         {
             measuringBrake = false;
         }
+    }
+
+    private void Steer()
+    {
+        if (steeringWheelImage == null) return;
+
+        // UI steering wheel follows player input (move.x is -1..1).
+        float targetAngle = -move.x * maxSteeringWheelAngle;
+        float t = 1f - Mathf.Exp(-steeringWheelSmoothSpeed * Time.fixedDeltaTime);
+        currentSteeringWheelAngle = Mathf.Lerp(currentSteeringWheelAngle, targetAngle, t);
+        steeringWheelImage.transform.localRotation = Quaternion.Euler(0f, 0f, currentSteeringWheelAngle);
     }
 }

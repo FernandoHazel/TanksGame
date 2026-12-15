@@ -4,6 +4,7 @@ Memoria del proyecto entre sesiones. Máximo al rededor de 50 líneas: resume o 
 
 ## Estado actual
 - Se ha implementado la lógica básica del movimiento frontal del vehículo incluyendo los primeros efectos de sonido.
+- `Assets/Scripts/StraightRoadHandlingTest.cs`: la UI del volante ahora rota con `move.x` (input del jugador), con ángulo máximo y suavizado configurables; usa `localRotation`.
 
 ## Descisiones (y por qúé)
 - Se decidió que internamente para las físicas de Unity se utilice la velocidad de los Rigidbody en m/s pero de cara al jugador y para todos los demás cálculos internos del juego que no tengan que ver con las físicas toda la velocidad siempre se calcula en km/h.

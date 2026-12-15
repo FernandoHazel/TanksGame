@@ -95,7 +95,7 @@ public class DriveAudioManager : MonoBehaviour
 
     private void UpdateRpm()
     {
-        float speedFactor = Mathf.Clamp01(Mathf.Abs(DriveController.speedKmh) / maxSpeedKmh);
+        float speedFactor = Mathf.Clamp01(Mathf.Abs(driveController.speedKmh) / maxSpeedKmh);
 
         // Simulated RPM: only rev up while throttle is pressed.
         float targetRpm = idleRpm;
@@ -127,7 +127,7 @@ public class DriveAudioManager : MonoBehaviour
     private void Brake()
     {
         if (tiresAudioSource == null || brakeClip == null) return;
-        if (DriveController.speedKmh < minSpeedToBrake) return; // Only fade out if the car is moving fast enough to avoid abrupt sound cut-off
+        if (driveController.speedKmh < minSpeedToBrake) return; // Only fade out if the car is moving fast enough to avoid abrupt sound cut-off
 
         if (brakeFadeCoroutine != null)
         {

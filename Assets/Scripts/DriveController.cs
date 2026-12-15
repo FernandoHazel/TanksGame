@@ -73,7 +73,8 @@ public class DriveController : MonoBehaviour
     public Vector3 centerOfMass;
     public List<Wheel> wheels;
     private float forwardSpeed;
-    public static float speedKmh { get; private set; }
+    public float speedKmh { get; private set; }
+    public float steerAngle { get; private set; }
 
     private Rigidbody carRb;
     private bool isAccelerating;
@@ -271,7 +272,7 @@ public class DriveController : MonoBehaviour
         {
             if (wheel.axel == Axel.Front)
             {
-                var steerAngle = move.x * turnSensitivity * maxSteerAngle;
+                steerAngle = move.x * turnSensitivity * maxSteerAngle;
                 wheel.wheelCollider.steerAngle = Mathf.Lerp(wheel.wheelCollider.steerAngle, steerAngle, steerSpeed);
             }
         }
