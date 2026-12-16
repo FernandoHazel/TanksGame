@@ -214,19 +214,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   driveType: 1
-  rbMass: 350
   maxAcceleration: 1500
   maxReverseAcceleration: 500
   maxReverseSpeed: 25
   brakeTorque: 3000
-  linearDrag: 0.1
   coastBrakeTorque: 10
   maxCoastBrakeTorque: 300
   stopSpeedThreshold: 0
   turnSensitivity: 0.1
   maxSteerAngle: 80
   steerSpeed: 0.5
-  centerOfMass: {x: 0, y: -1, z: 0}
+  steerLimitDivider: 200
   wheels:
   - wheelModel: {fileID: 8732941003196194694}
     wheelCollider: {fileID: 3538498908281120073}
@@ -626,7 +624,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3864644153085769043}
   m_Layer: 0
-  m_Name: wheel back left
+  m_Name: wheel rear left
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1434,7 +1432,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3242860281930958441}
   m_Layer: 0
-  m_Name: wheel back right
+  m_Name: wheel rear right
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

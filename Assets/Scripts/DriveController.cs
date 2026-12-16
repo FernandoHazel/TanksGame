@@ -22,6 +22,8 @@ public class DriveController : MonoBehaviour
     public float maxCoastBrakeTorque = 800f;
     [Tooltip("Speed (km/h) below which the car is considered stopped")]
     public float stopSpeedThreshold = 0.5f;
+    [Tooltip("Limit AWD acceleration at high speeds to prevent instability")]
+    public float maxAWDSpeed = 80f;
 
     [Header("Steering settings")]
     public float turnSensitivity = 1f;
@@ -158,7 +160,16 @@ public class DriveController : MonoBehaviour
             // Accelerating: apply forward torque
             NotifyBrakeState(false);
             NotifyAccelerationState(true);
-            SetDriveTorque(maxAcceleration * accelerateInput, 0f);
+
+            // Limit AWD acceleration at high speeds to prevent instability
+            if (driveType == DriveType.AWD && speedKmh > maxAWDSpeed)
+            {
+                SetDriveTorque(0f, 0f);
+            }
+            else
+            {
+                SetDriveTorque(maxAcceleration * accelerateInput, 0f);
+            }
         }
         else if (Mathf.Abs(speedKmh) < stopSpeedThreshold)
         {
