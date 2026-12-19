@@ -7,15 +7,13 @@ using UnityEngine;
 
 public class TerrainDetector : MonoBehaviour
 {
-    public enum SurfaceType { 
-        Unknown, 
-        Asphalt,
-        Sand,
-        Snow,
-        Grass 
-    }
+    [Header("Wheels Settings for surface type")]
+    public WheelColliderSettings asphaltWheelColliderSettings;
+    public WheelColliderSettings wetWheelColliderSettings;
+    public WheelColliderSettings grassWheelColliderSettings;
+    public WheelColliderSettings sandWheelColliderSettings;
+    public WheelColliderSettings snowWheelColliderSettings;
 
-    public SurfaceType currentSurfaceType { get; private set; } = SurfaceType.Unknown;
     private DriveController driveController;
     private List<Wheel> wheels;
 
@@ -30,11 +28,78 @@ public class TerrainDetector : MonoBehaviour
         wheels = driveController.wheels;
     }
 
-    private SurfaceType GetSurfaceFromCollider(Collider collider)
+    private void Update()
     {
-        if (collider == null) return SurfaceType.Unknown;
-        if (collider.CompareTag("Asphalt")) return SurfaceType.Asphalt;
-        if (collider.CompareTag("Grass")) return SurfaceType.Grass;
+        setupWheelPhysics();
+    }
+
+    private void setupWheelPhysics()
+    {
+        // Loop through each wheel and apply the appropriate WheelColliderSettings based on the surface type
+        foreach (var wheel in wheels)
+        {
+            SurfaceType surfaceType = GetSurfaceForThisWheel(wheel);
+            wheel.SetSurfaceType(surfaceType);
+            UpdateWheelText(wheel, surfaceType);
+            WheelColliderSettings wheelColliderSettings = GetWheelColliderSettings(surfaceType);
+            wheelColliderSettings.ApplyToWheelCollider(wheel);
+        }
+        
+    }
+    private SurfaceType GetSurfaceForThisWheel(Wheel wheel)
+    {
+        if (wheel.wheelCollider.GetGroundHit(out WheelHit hit))
+        {
+            if (hit.collider.CompareTag("Asphalt")) return SurfaceType.Asphalt;
+            if (hit.collider.CompareTag("WetAsphalt")) return SurfaceType.WetAspalt;
+            if (hit.collider.CompareTag("Grass")) return SurfaceType.Grass;
+            if (hit.collider.CompareTag("Sand")) return SurfaceType.Sand;
+            if (hit.collider.CompareTag("Snow")) return SurfaceType.Snow;
+        }
         return SurfaceType.Unknown;
+    }
+
+    private WheelColliderSettings GetWheelColliderSettings(SurfaceType surfaceType)
+    {
+        switch (surfaceType)
+        {
+            case SurfaceType.Asphalt:
+                return asphaltWheelColliderSettings;
+            case SurfaceType.WetAspalt:
+                return wetWheelColliderSettings;
+            case SurfaceType.Grass:
+                return grassWheelColliderSettings;
+            case SurfaceType.Sand:
+                return sandWheelColliderSettings;
+            case SurfaceType.Snow:
+                return snowWheelColliderSettings;
+            default:
+                return asphaltWheelColliderSettings;
+        }
+    }
+
+    private void UpdateWheelText(Wheel wheel, SurfaceType surfaceType)
+    {
+        switch (surfaceType)
+        {
+            case SurfaceType.Asphalt:
+                wheel.SetDebugText("Asfalto");
+                break;
+            case SurfaceType.WetAspalt:
+                wheel.SetDebugText("Asfalto Mojado");
+                break;
+            case SurfaceType.Grass:
+                wheel.SetDebugText("Pasto");
+                break;
+            case SurfaceType.Sand:
+                wheel.SetDebugText("Arena");
+                break;
+            case SurfaceType.Snow:
+                wheel.SetDebugText("Nieve");
+                break;
+            default:
+                wheel.SetDebugText("Desconocido");
+                break;
+        }
     }
 }
