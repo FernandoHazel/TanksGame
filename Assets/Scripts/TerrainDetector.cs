@@ -9,7 +9,7 @@ public class TerrainDetector : MonoBehaviour
 {
     [Header("Wheels Settings for surface type")]
     public WheelColliderSettings asphaltWheelColliderSettings;
-    public WheelColliderSettings wetWheelColliderSettings;
+    public WheelColliderSettings wetAsphaltWheelColliderSettings;
     public WheelColliderSettings grassWheelColliderSettings;
     public WheelColliderSettings sandWheelColliderSettings;
     public WheelColliderSettings snowWheelColliderSettings;
@@ -66,7 +66,7 @@ public class TerrainDetector : MonoBehaviour
             case SurfaceType.Asphalt:
                 return asphaltWheelColliderSettings;
             case SurfaceType.WetAspalt:
-                return wetWheelColliderSettings;
+                return wetAsphaltWheelColliderSettings;
             case SurfaceType.Grass:
                 return grassWheelColliderSettings;
             case SurfaceType.Sand:
