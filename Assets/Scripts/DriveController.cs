@@ -5,9 +5,6 @@ using static DriveController;
 
 public class DriveController : MonoBehaviour
 {
-    PlayerControls controls;
-    Vector2 move;
-
     [Header("Engine Settings")]
     [Tooltip("FWD: Only apply motor torque to the front wheels for a front-wheel drive car (normal cars)\r\n RWD: Only apply motor torque to the rear wheels for a rear-wheel drive car (sports cars, this allow drifting)\r\n AWD: Apply motor torque to all wheels for an all-wheel drive car (off-road vehicles, SUVs)s")]
     public DriveType driveType = DriveType.RWD;
@@ -35,38 +32,18 @@ public class DriveController : MonoBehaviour
     [Tooltip("The speed (km/h) at which the maximum steer angle is reduced to zero")]
     public float steerLimitDivider = 200f;
     public List<Wheel> wheels;
+    private PlayerControls controls;
+    private Vector2 move;
     private float forwardSpeed;
     public float speedKmh { get; private set; }
     public float steerAngle { get; private set; }
-
     private Rigidbody carRb;
     private float accelerateInput;
     private float brakeInput;
-
-    [Header("Wheels Friction curves")]
-    public FrictionSettings forwardFriction = new FrictionSettings
-    {
-        extremumSlip = 0.4f,
-        extremumValue = 1f,
-        asymptoteSlip = 0.8f,
-        asymptoteValue = 0.5f,
-        stiffness = 1f
-    };
-
-    public FrictionSettings sidewaysFriction = new FrictionSettings
-    {
-        extremumSlip = 0.2f,
-        extremumValue = 1f,
-        asymptoteSlip = 0.5f,
-        asymptoteValue = 0.75f,
-        stiffness = 1f
-    };
-
     public event Action OnAccelerated;
     public event Action OnAcceleratorReleased;
     public event Action OnBraked;
     public event Action OnBrakeReleased;
-
     private bool brakeVisualActive;
     private bool accelerateVisualActive;
 
@@ -99,7 +76,6 @@ public class DriveController : MonoBehaviour
     private void Start()
     {
         carRb = GetComponent<Rigidbody>();
-        setupWheelPhysics();
     }
 
     private void Update()
@@ -113,16 +89,6 @@ public class DriveController : MonoBehaviour
         Steer();
     }
 
-    private void setupWheelPhysics()
-    {
-        foreach (var wheel in wheels)
-        {
-            wheel.wheelCollider.forwardFriction = forwardFriction.ToCurve();
-            wheel.wheelCollider.sidewaysFriction = sidewaysFriction.ToCurve();
-
-        }
-    }
-
     private void UpdateDrive()
     {
         if (wheels == null || wheels.Count == 0) return;
@@ -133,7 +99,6 @@ public class DriveController : MonoBehaviour
 
         var isAccelerating = accelerateInput > 0.01f;
         var isBraking = brakeInput > 0.01f;
-
 
         if (isBraking && speedKmh > stopSpeedThreshold)
         {

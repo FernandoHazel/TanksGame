@@ -12,6 +12,7 @@ TagManager:
   - Sand
   - Grass
   - Snow
+  - WetAsphalt
   layers:
   - Default
   - TransparentFX
