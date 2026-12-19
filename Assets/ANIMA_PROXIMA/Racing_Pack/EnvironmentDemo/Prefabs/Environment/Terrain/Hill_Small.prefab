@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 2473984183206657591}
   m_Layer: 0
   m_Name: Hill_Small
-  m_TagString: Untagged
+  m_TagString: Grass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 86

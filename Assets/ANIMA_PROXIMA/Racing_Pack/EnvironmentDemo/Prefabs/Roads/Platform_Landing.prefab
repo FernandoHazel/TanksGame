@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 5645152562966622848}
   m_Layer: 0
   m_Name: Platform_Landing
-  m_TagString: Untagged
+  m_TagString: Grass
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 86

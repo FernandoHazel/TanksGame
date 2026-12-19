@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 2067113575485068556}
   m_Layer: 0
   m_Name: Road_Corner_90
-  m_TagString: Untagged
+  m_TagString: Asphalt
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 86

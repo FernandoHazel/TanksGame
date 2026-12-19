@@ -1,18 +1,21 @@
-# MEMORY.md - Tanks Game
+﻿# MEMORY.md - Tanks Game
 
-Memoria del proyecto entre sesiones. Máximo al rededor de 50 líneas: resume o elimina lo que ya no te aporte.
+Memoria del proyecto entre sesiones. Máximo ~50 líneas: resumir o eliminar lo que ya no aporte.
 
 ## Estado actual
-- Se ha implementado la lógica básica del movimiento frontal del vehículo incluyendo los primeros efectos de sonido.
-- `Assets/Scripts/StraightRoadHandlingTest.cs`: la UI del volante ahora rota con `move.x` (input del jugador), con ángulo máximo y suavizado configurables; usa `localRotation`.
-- `DriveController`: inputs de acelerar/frenar son analógicos (0-1) y el ángulo de dirección se reduce con la velocidad (`speedKmh` / `steerLimitDivider`).
+- Prototipo de conducción (Unity 6000.3.11f1, URP) en `Assets/Scenes/Control Prototype.unity`.
+- Movimiento frontal del vehículo + UI de prueba de manejo (`StraightRoadHandlingTest`) y audio básico.
+- `DriveAudioManager`: motor con arranque -> idle en loop; RPM simulada por "marchas" (sube con velocidad en km/h al acelerar y cae al cambiar de marcha). Freno con loop + fade-out.
+- `DriveController`: acelerar/frenar analógicos (0-1); dirección limitada por velocidad (`speedKmh`).
 
-## Descisiones (y por qúé)
-- Se decidió que internamente para las físicas de Unity se utilice la velocidad de los Rigidbody en m/s pero de cara al jugador y para todos los demás cálculos internos del juego que no tengan que ver con las físicas toda la velocidad siempre se calcula en km/h.
-- Se configuró el CLI de Unity para que puedas tener acceso al editor y probar por ti mismo en play mode los cambios que vamos realizando.
+## Decisiones (y por qué)
+- Velocidad gameplay/UI/config en **km/h** para legibilidad. Física interna en m/s solo cuando Unity/Rigidbody lo requiera; convertir en el límite.
+- Sonido motor: una sola fuente/loop con pitch+volumen por RPM simulada; RPM solo sube al acelerar (evita "acelerar" al caer). Cambios de marcha automáticos por umbrales de km/h para sensación más realista.
+- Unity CLI/Pipeline para validar en Editor/Play Mode (`unity status/console`, etc.).
 
 ## Aprendizajes y errores a evitar
-- (Vacío por ahora)
+- Al usar 2 `AudioSource` en el mismo objeto, no usar `GetComponent<AudioSource>()` ambiguo; asignar referencias por Inspector.
+- Coast brake dinámico debe usar `abs(kmh)` y clamp para evitar frenadas excesivas.
 
 ## Próximos pasos
-- (Vacío por ahora)
+- Afinar en Inspector umbrales de marcha (`gearMaxSpeedsKmh`), `shiftDropRpm` y velocidades de subida/bajada de RPM según el feel.

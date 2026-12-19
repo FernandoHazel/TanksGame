@@ -8,6 +8,10 @@ TagManager:
   - Floor
   - Enemy-car
   - OtherAngle
+  - Asphalt
+  - Sand
+  - Grass
+  - Snow
   layers:
   - Default
   - TransparentFX

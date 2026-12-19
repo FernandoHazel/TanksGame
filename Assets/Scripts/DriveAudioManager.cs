@@ -14,7 +14,9 @@ public class DriveAudioManager : MonoBehaviour
 
     [Header("RPM / Pitch simulation")]
     [SerializeField] private float idleRpm = 0.2f;
-    [SerializeField] private float maxSpeedKmh = 120f;
+    [SerializeField] private float[] gearMaxSpeedsKmh = { 25f, 45f, 70f, 100f, 130f };
+    [SerializeField] [Range(0f, 1f)] private float shiftDropRpm = 0.6f;
+    [SerializeField] private float downshiftHysteresisKmh = 5f;
     [SerializeField] private float rpmRiseSpeed = 2f;
     [SerializeField] private float rpmFallSpeed = 1.2f;
     [SerializeField] private float minPitch = 0.8f;
@@ -30,6 +32,7 @@ public class DriveAudioManager : MonoBehaviour
     private float currentRpm;
     private bool isAccelerating;
     private bool engineRunning;
+    private int currentGear;
     private Coroutine brakeFadeCoroutine;
 
     private void Awake()
@@ -91,21 +94,50 @@ public class DriveAudioManager : MonoBehaviour
 
         UpdateRpm();
         ApplyEngineSound();
+        StopBrakeAtLowSpeed();
     }
 
     private void UpdateRpm()
     {
-        float speedFactor = Mathf.Clamp01(Mathf.Abs(driveController.speedKmh) / maxSpeedKmh);
+        float speedKmh = Mathf.Abs(driveController.speedKmh);
+        if (gearMaxSpeedsKmh == null || gearMaxSpeedsKmh.Length == 0)
+        {
+            currentRpm = Mathf.MoveTowards(currentRpm, idleRpm, rpmFallSpeed * Time.deltaTime);
+            return;
+        }
 
-        // Simulated RPM: only rev up while throttle is pressed.
+        UpdateGear(speedKmh);
+
+        // Simulated RPM: revs rise with speed inside the current gear and drop on upshift.
         float targetRpm = idleRpm;
         if (isAccelerating)
         {
-            targetRpm = Mathf.Clamp01(Mathf.Max(idleRpm, speedFactor + 0.15f));
+            float gearMinKmh = currentGear == 0 ? 0f : gearMaxSpeedsKmh[currentGear - 1];
+            float gearMaxKmh = Mathf.Max(gearMinKmh + 0.1f, gearMaxSpeedsKmh[currentGear]);
+            float gearProgress = Mathf.InverseLerp(gearMinKmh, gearMaxKmh, speedKmh);
+            float rpmAtGearStart = currentGear == 0 ? idleRpm : Mathf.Max(idleRpm, shiftDropRpm);
+            targetRpm = Mathf.Lerp(rpmAtGearStart, 1f, gearProgress);
+        }
+        else if (speedKmh < 5f)
+        {
+            currentGear = 0;
         }
 
         float rpmSpeed = targetRpm > currentRpm ? rpmRiseSpeed : rpmFallSpeed;
         currentRpm = Mathf.MoveTowards(currentRpm, targetRpm, rpmSpeed * Time.deltaTime);
+    }
+
+    private void UpdateGear(float speedKmh)
+    {
+        while (currentGear < gearMaxSpeedsKmh.Length - 1 && speedKmh >= gearMaxSpeedsKmh[currentGear])
+        {
+            currentGear++;
+        }
+
+        while (currentGear > 0 && speedKmh < gearMaxSpeedsKmh[currentGear - 1] - downshiftHysteresisKmh)
+        {
+            currentGear--;
+        }
     }
 
     private void ApplyEngineSound()
@@ -127,8 +159,7 @@ public class DriveAudioManager : MonoBehaviour
     private void Brake()
     {
         if (tiresAudioSource == null || brakeClip == null) return;
-        // Only fade out if the car is moving fast enough to avoid abrupt sound cut-off
-        if (Mathf.Abs(driveController.speedKmh) < minSpeedToBrake) return; 
+        StopBrakeAtLowSpeed();
 
         if (brakeFadeCoroutine != null)
         {
@@ -176,5 +207,15 @@ public class DriveAudioManager : MonoBehaviour
         tiresAudioSource.Stop();
         tiresAudioSource.volume = brakeVolume;
         brakeFadeCoroutine = null;
+    }
+
+    private void StopBrakeAtLowSpeed()
+    {
+        if (driveController == null) return;
+        if (Mathf.Abs(driveController.speedKmh) < minSpeedToBrake)
+        {
+            ReleaseBrake();
+            return;
+        }
     }
 }

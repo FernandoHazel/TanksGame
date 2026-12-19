@@ -44,7 +44,7 @@ WheelCollider:
   m_Radius: 0.46
   m_SuspensionSpring:
     spring: 35000
-    damper: 4500
+    damper: 6500
     targetPosition: 0.5
   m_SuspensionDistance: 0.3
   m_ForceAppPointDistance: 0
@@ -55,13 +55,13 @@ WheelCollider:
     m_ExtremumValue: 1
     m_AsymptoteSlip: 0.8
     m_AsymptoteValue: 0.5
-    m_Stiffness: 1
+    m_Stiffness: 3
   m_SidewaysFriction:
     m_ExtremumSlip: 0.2
     m_ExtremumValue: 1
     m_AsymptoteSlip: 0.5
     m_AsymptoteValue: 0.75
-    m_Stiffness: 1
+    m_Stiffness: 3
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -176,6 +176,7 @@ GameObject:
   - component: {fileID: 4727787798983645645}
   - component: {fileID: 8939145902616488177}
   - component: {fileID: 3800603534003420314}
+  - component: {fileID: 6545775837668522167}
   m_Layer: 0
   m_Name: Player-sport
   m_TagString: Untagged
@@ -213,17 +214,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6beb05fc4be481a4296925fef54f8309, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
-  driveType: 1
-  maxAcceleration: 1500
-  maxReverseAcceleration: 500
+  driveType: 2
+  maxAcceleration: 3000
+  maxReverseAcceleration: 3000
   maxReverseSpeed: 25
-  brakeTorque: 3000
+  brakeTorque: 1500
   coastBrakeTorque: 10
   maxCoastBrakeTorque: 300
-  stopSpeedThreshold: 0
-  turnSensitivity: 0.1
-  maxSteerAngle: 80
-  steerSpeed: 0.5
+  stopSpeedThreshold: 1
+  maxFWDSpeed: 140
+  maxRWDSpeed: 140
+  maxAWDSpeed: 100
+  turnSensitivity: 0.2
+  maxSteerAngle: 45
+  steerSpeed: 0.3
   steerLimitDivider: 200
   wheels:
   - wheelModel: {fileID: 8732941003196194694}
@@ -249,7 +253,7 @@ MonoBehaviour:
     extremumValue: 1
     asymptoteSlip: 0.5
     asymptoteValue: 0.75
-    stiffness: 3
+    stiffness: 4
 --- !u!54 &2450866852725507756
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -258,9 +262,9 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2985476818111710291}
   serializedVersion: 5
-  m_Mass: 1000
+  m_Mass: 1500
   m_LinearDamping: 0.1
-  m_AngularDamping: 0.05
+  m_AngularDamping: 1
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -270,7 +274,7 @@ Rigidbody:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_ImplicitCom: 1
+  m_ImplicitCom: 0
   m_ImplicitTensor: 1
   m_UseGravity: 1
   m_IsKinematic: 0
@@ -489,14 +493,19 @@ MonoBehaviour:
   engineIdleClip: {fileID: 8300000, guid: d7ca9fb5aa30155449192b23d7fb3336, type: 3}
   brakeClip: {fileID: 8300000, guid: e0bc9226bfda5234d9bdde22e26039f8, type: 3}
   idleRpm: 0.2
-  maxSpeedKmh: 120
+  gearMaxSpeedsKmh:
+  - 40
+  - 80
+  - 120
+  shiftDropRpm: 0.5
+  downshiftHysteresisKmh: 5
   rpmRiseSpeed: 2
   rpmFallSpeed: 1.2
   minPitch: 0.8
   maxPitch: 1.8
   minVolume: 0.2
   maxVolume: 1
-  minSpeedToBrake: 20
+  minSpeedToBrake: 50
   brakeVolume: 1
   brakeFadeOutDuration: 0.15
 --- !u!114 &3800603534003420314
@@ -524,6 +533,18 @@ MonoBehaviour:
   brakeMetersText: {fileID: 0}
   brakeInputText: {fileID: 0}
   accelerationInputText: {fileID: 0}
+--- !u!114 &6545775837668522167
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2985476818111710291}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d563e7b7588c00647bb1c289153b8cc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TerrainDetector
 --- !u!1 &3281902544297826559
 GameObject:
   m_ObjectHideFlags: 0
@@ -691,7 +712,7 @@ WheelCollider:
   m_Radius: 0.46
   m_SuspensionSpring:
     spring: 35000
-    damper: 4500
+    damper: 6500
     targetPosition: 0.5
   m_SuspensionDistance: 0.3
   m_ForceAppPointDistance: 0
@@ -702,13 +723,13 @@ WheelCollider:
     m_ExtremumValue: 1
     m_AsymptoteSlip: 0.8
     m_AsymptoteValue: 0.5
-    m_Stiffness: 1
+    m_Stiffness: 3
   m_SidewaysFriction:
     m_ExtremumSlip: 0.2
     m_ExtremumValue: 1
     m_AsymptoteSlip: 0.5
     m_AsymptoteValue: 0.75
-    m_Stiffness: 1
+    m_Stiffness: 3
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -896,7 +917,7 @@ WheelCollider:
   m_Radius: 0.46
   m_SuspensionSpring:
     spring: 35000
-    damper: 4500
+    damper: 6500
     targetPosition: 0.5
   m_SuspensionDistance: 0.3
   m_ForceAppPointDistance: 0
@@ -907,13 +928,13 @@ WheelCollider:
     m_ExtremumValue: 1
     m_AsymptoteSlip: 0.8
     m_AsymptoteValue: 0.5
-    m_Stiffness: 1
+    m_Stiffness: 3
   m_SidewaysFriction:
     m_ExtremumSlip: 0.2
     m_ExtremumValue: 1
     m_AsymptoteSlip: 0.5
     m_AsymptoteValue: 0.75
-    m_Stiffness: 1
+    m_Stiffness: 3
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -1090,7 +1111,7 @@ WheelCollider:
   m_Radius: 0.46
   m_SuspensionSpring:
     spring: 35000
-    damper: 4500
+    damper: 6500
     targetPosition: 0.5
   m_SuspensionDistance: 0.3
   m_ForceAppPointDistance: 0
@@ -1101,13 +1122,13 @@ WheelCollider:
     m_ExtremumValue: 1
     m_AsymptoteSlip: 0.8
     m_AsymptoteValue: 0.5
-    m_Stiffness: 1
+    m_Stiffness: 3
   m_SidewaysFriction:
     m_ExtremumSlip: 0.2
     m_ExtremumValue: 1
     m_AsymptoteSlip: 0.5
     m_AsymptoteValue: 0.75
-    m_Stiffness: 1
+    m_Stiffness: 2
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
