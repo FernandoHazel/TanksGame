@@ -5,71 +5,43 @@ using static DriveController;
 
 public class DriveController : MonoBehaviour
 {
-    // FWD: Only apply motor torque to the front wheels for a front-wheel drive car (normal cars)
-    // RWD: Only apply motor torque to the rear wheels for a rear-wheel drive car (sports cars, this allow drifting)
-    // AWD: Apply motor torque to all wheels for an all-wheel drive car (off-road vehicles, SUVs)
-    public enum DriveType
-    {
-        FWD,
-        RWD,
-        AWD
-    }
-    public enum Axel
-    {
-        Front,
-        Rear
-    }
-
-    [Serializable]
-    public struct Wheel
-    {
-        public GameObject wheelModel;
-        public WheelCollider wheelCollider;
-        public Axel axel;
-    }
-
-    [Serializable]
-    public struct FrictionSettings
-    {
-        public float extremumSlip;
-        public float extremumValue;
-        public float asymptoteSlip;
-        public float asymptoteValue;
-        public float stiffness;
-
-        public WheelFrictionCurve ToCurve() => new WheelFrictionCurve
-        {
-            extremumSlip = extremumSlip,
-            extremumValue = extremumValue,
-            asymptoteSlip = asymptoteSlip,
-            asymptoteValue = asymptoteValue,
-            stiffness = stiffness
-        };
-    }
-
     PlayerControls controls;
     Vector2 move;
 
+    [Header("Engine Settings")]
     [Tooltip("FWD: Only apply motor torque to the front wheels for a front-wheel drive car (normal cars)\r\n RWD: Only apply motor torque to the rear wheels for a rear-wheel drive car (sports cars, this allow drifting)\r\n AWD: Apply motor torque to all wheels for an all-wheel drive car (off-road vehicles, SUVs)s")]
     public DriveType driveType = DriveType.RWD;
-    public float rbMass = 1500f;
-    public float maxAcceleration = 30f;
+    public float maxAcceleration = 1500f;
+    public float maxReverseAcceleration = 500f;
+    [Tooltip("Maximum speed in km/h when driving in reverse")]
+    public float maxReverseSpeed = 25f;
     public float brakeTorque = 1000f;
-    public float linearDrag = 0.1f;
-    [Tooltip("Soft brake torque applied when there is no input")]
+    [Tooltip("Soft brake torque applied when there is no input, multiplied by speed (km/h)")]
     public float coastBrakeTorque = 150f;
-    [Tooltip("Speed (m/s) below which the car is considered stopped")]
+    [Tooltip("Maximum brake torque used while coasting")]
+    public float maxCoastBrakeTorque = 800f;
+    [Tooltip("Speed (km/h) below which the car is considered stopped")]
     public float stopSpeedThreshold = 0.5f;
-    [Tooltip("Simulated air resistance, assigned to Rigidbody.linearDamping")]
+
+    [Header("Limit Speed of Drive Types to prevent instability")]
+    public float maxFWDSpeed = 180f;
+    public float maxRWDSpeed = 180f;
+    public float maxAWDSpeed = 80f;
+
+    [Header("Steering settings")]
     public float turnSensitivity = 1f;
     public float maxSteerAngle = 30f;
     public float steerSpeed = 0.3f;
-    public Vector3 centerOfMass;
+    [Tooltip("The speed (km/h) at which the maximum steer angle is reduced to zero")]
+    public float steerLimitDivider = 200f;
     public List<Wheel> wheels;
+    private float forwardSpeed;
+    public float speedKmh { get; private set; }
+    public float steerAngle { get; private set; }
 
     private Rigidbody carRb;
-    private bool isAccelerating;
-    private bool isBraking;
+    private float accelerateInput;
+    private float brakeInput;
 
     [Header("Wheels Friction curves")]
     public FrictionSettings forwardFriction = new FrictionSettings
@@ -90,12 +62,13 @@ public class DriveController : MonoBehaviour
         stiffness = 1f
     };
 
-    // TEMP: For testing or youtube video, remove later
-    [Header("TEMP: For testing or youtube video, remove later")]
-    public GameObject accelerateImage;
-    public GameObject decelerateImage;
-    public GameObject brakingImage;
-    public GameObject releaseBrakeImage;
+    public event Action OnAccelerated;
+    public event Action OnAcceleratorReleased;
+    public event Action OnBraked;
+    public event Action OnBrakeReleased;
+
+    private bool brakeVisualActive;
+    private bool accelerateVisualActive;
 
     private void Awake()
     {
@@ -107,10 +80,10 @@ public class DriveController : MonoBehaviour
         controls.Player.Move.canceled += ctx => move = Vector2.zero;
 
         // Set up input callbacks for acceleration and braking
-        controls.Player.Accelerate.performed += ctx => isAccelerating = true;
-        controls.Player.Accelerate.canceled += ctx => isAccelerating = false;
-        controls.Player.Brake.performed += ctx => isBraking = true;
-        controls.Player.Brake.canceled += ctx => isBraking = false;
+        controls.Player.Accelerate.performed += ctx => accelerateInput = ctx.ReadValue<float>();
+        controls.Player.Accelerate.canceled += ctx => accelerateInput = 0f;
+        controls.Player.Brake.performed += ctx => brakeInput = ctx.ReadValue<float>();
+        controls.Player.Brake.canceled += ctx => brakeInput = 0f;
     }
 
     private void OnEnable()
@@ -126,15 +99,7 @@ public class DriveController : MonoBehaviour
     private void Start()
     {
         carRb = GetComponent<Rigidbody>();
-        carRb.centerOfMass = centerOfMass;
-        carRb.mass = rbMass;
-        carRb.linearDamping = linearDrag;
         setupWheelPhysics();
-
-        accelerateImage.SetActive(false);
-        decelerateImage.SetActive(true);
-        brakingImage.SetActive(false);
-        releaseBrakeImage.SetActive(true);
     }
 
     private void Update()
@@ -162,56 +127,106 @@ public class DriveController : MonoBehaviour
     {
         if (wheels == null || wheels.Count == 0) return;
 
-        float forwardSpeed = Vector3.Dot(carRb.linearVelocity, transform.forward);
+        // Get the speed in the forward direction of the car in m/s
+        forwardSpeed = Vector3.Dot(carRb.linearVelocity, transform.forward);
+        speedKmh = forwardSpeed * 3.6f; // Convert to km/h
 
-        if (isBraking && forwardSpeed > stopSpeedThreshold)
+        var isAccelerating = accelerateInput > 0.01f;
+        var isBraking = brakeInput > 0.01f;
+
+
+        if (isBraking && speedKmh > stopSpeedThreshold)
         {
-            accelerateImage.SetActive(false);
-            decelerateImage.SetActive(true);
-            brakingImage.SetActive(true);
-            releaseBrakeImage.SetActive(false);
-
-            // Moving forward: brake
-            SetDriveTorque(0f, brakeTorque);
+            // Moving forward and braking: brake
+            NotifyBrakeState(true);
+            NotifyAccelerationState(false);
+            SetDriveTorque(0f, brakeTorque * brakeInput);
         }
         else if (isBraking)
         {
-            accelerateImage.SetActive(false);
-            decelerateImage.SetActive(true);
-            brakingImage.SetActive(true);
-            releaseBrakeImage.SetActive(false);
-
             // Stopped or moving backward: reverse
-            SetDriveTorque(-maxAcceleration, 0f);
+            NotifyBrakeState(true);
+            NotifyAccelerationState(false);
+
+            // If the car is moving backward faster than the max reverse speed, stop applying reverse torque
+            if (speedKmh < -maxReverseSpeed)
+            {
+                SetDriveTorque(0f, 0f);
+            }
+            else
+            {
+                SetDriveTorque(-maxReverseAcceleration * brakeInput, 0f);
+            }
         }
         else if (isAccelerating)
         {
-            accelerateImage.SetActive(true);
-            decelerateImage.SetActive(false);
-            brakingImage.SetActive(false);
-            releaseBrakeImage.SetActive(true);
+            // Accelerating: apply forward torque
+            NotifyBrakeState(false);
+            NotifyAccelerationState(true);
 
-            SetDriveTorque(maxAcceleration, 0f);
+            // Limit acceleration at high speeds to prevent instability
+            float maxSpeedForCurrentDriveType = driveType switch
+            {
+                DriveType.FWD => maxFWDSpeed,
+                DriveType.RWD => maxRWDSpeed,
+                DriveType.AWD => maxAWDSpeed,
+                _ => float.MaxValue
+            };
+
+            if (speedKmh > maxSpeedForCurrentDriveType)
+            {
+                SetDriveTorque(0f, 0f);
+            }
+            else
+            {
+                SetDriveTorque(maxAcceleration * accelerateInput, 0f);
+            }
         }
-        else if (Mathf.Abs(forwardSpeed) < stopSpeedThreshold)
+        else if (Mathf.Abs(speedKmh) < stopSpeedThreshold)
         {
-            accelerateImage.SetActive(false);
-            decelerateImage.SetActive(true);
-            brakingImage.SetActive(false);
-            releaseBrakeImage.SetActive(true);
-
             // No input and nearly stopped: hold the car
-            SetDriveTorque(0f, brakeTorque);
+            NotifyBrakeState(false);
+            NotifyAccelerationState(false);
+            SetDriveTorque(0f, coastBrakeTorque);
         }
         else
         {
-            accelerateImage.SetActive(false);
-            decelerateImage.SetActive(true);
-            brakingImage.SetActive(false);
-            releaseBrakeImage.SetActive(true);
-
             // No input: coast with soft braking
-            SetDriveTorque(0f, coastBrakeTorque);
+            NotifyBrakeState(false);
+            NotifyAccelerationState(false);
+            // Apply a dynamic brake torque based on the current speed, clamped to avoid excessive braking
+            float dynamicCoastBrakeTorque = Mathf.Clamp(Mathf.Abs(speedKmh) * coastBrakeTorque, 0f, maxCoastBrakeTorque);
+            SetDriveTorque(0f, dynamicCoastBrakeTorque);
+        }
+    }
+
+    private void NotifyBrakeState(bool isBrakingNow)
+    {
+        if (brakeVisualActive == isBrakingNow) return;
+
+        brakeVisualActive = isBrakingNow;
+        if (isBrakingNow)
+        {
+            OnBraked?.Invoke();
+        }
+        else
+        {
+            OnBrakeReleased?.Invoke();
+        }
+    }
+
+    private void NotifyAccelerationState(bool isAcceleratingNow)
+    {
+        if (accelerateVisualActive == isAcceleratingNow) return;
+
+        accelerateVisualActive = isAcceleratingNow;
+        if (isAcceleratingNow)
+        {
+            OnAccelerated?.Invoke();
+        }
+        else
+        {
+            OnAcceleratorReleased?.Invoke();
         }
     }
 
@@ -233,13 +248,17 @@ public class DriveController : MonoBehaviour
 
     private void Steer()
     {
+        float speedFactor = steerLimitDivider > 0f
+            ? 1f - Mathf.Clamp01(Mathf.Abs(speedKmh) / steerLimitDivider)
+            : 1f;
+        float dynamicMaxSteerAngle = maxSteerAngle * speedFactor;
+
         foreach (var wheel in wheels)
         {
-            if (wheel.axel == Axel.Front)
-            {
-                var steerAngle = move.x * turnSensitivity * maxSteerAngle;
-                wheel.wheelCollider.steerAngle = Mathf.Lerp(wheel.wheelCollider.steerAngle, steerAngle, steerSpeed);
-            }
+            if (wheel.axel != Axel.Front) continue;
+
+            steerAngle = move.x * turnSensitivity * dynamicMaxSteerAngle;
+            wheel.wheelCollider.steerAngle = Mathf.Lerp(wheel.wheelCollider.steerAngle, steerAngle, steerSpeed);
         }
     }
 

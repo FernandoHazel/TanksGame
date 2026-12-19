@@ -17,6 +17,11 @@ La idea del juego es combinar conducción y exploración en escenarios pensados 
 - **Cámara de seguimiento** para el vehículo.
 - **Prefabs base** del prototipo (vehículo del jugador, cámara, canvas y GameManager).
 
+## Convención de unidades
+
+- La velocidad del vehículo/juego se maneja y se muestra en **km/h** (no en m/s) para facilitar lectura y ajuste.
+- La física interna de Unity puede usar m/s cuando sea necesario, pero la conversión se hace al exponer/configurar valores en gameplay/UI.
+
 ## Controles
 
 Acciones definidas en `Assets/Settings/PlayerControls.inputactions`.
@@ -73,6 +78,11 @@ Scripts relevantes:
 5. Presiona **Play** en el Editor.
 
 ### Conexión con agentes de IA (Unity Pipeline / Unity CLI)
+
+Shift + Tab sobre la terminal de opencode para alternar entre el modo plan y el modo build. También se puede usar el comando "/agents" para alternar entre los modos.
+
+Modo plan: permite planificar cambios, revisar código y generar instrucciones para el agente de IA sin ejecutar comandos destructivos. Recomendable usarlo antes de hacer tareas granes como funcionalidades completas o refactors.
+Modo build: es el encargado de ejecutar los cambios. Permite ejecutar comandos de Unity CLI para abrir el Editor, compilar, probar y generar builds. Para que un agente de IA (o Unity CLI) pueda conectarse al Editor, el proyecto usa el paquete **Unity Pipeline** (`com.unity.pipeline`, ya incluido en `Packages/manifest.json`). Recomandado usar sin modo plan primero sólo para tareas pequeñas como solución de bugs o sugerencias.
 
 Para que un agente de IA (o Unity CLI) pueda conectarse al Editor, el proyecto usa el paquete **Unity Pipeline** (`com.unity.pipeline`, ya incluido en `Packages/manifest.json`).
 

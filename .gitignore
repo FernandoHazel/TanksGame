@@ -100,8 +100,7 @@ InitTestScene*.unity*
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
 
-# Kiro
-.kiro/
-
-# Cursor specs
-.cursor
+# Agents auto-generated files. (spects only)
+.kiro/spects/
+.cursor/spects/
+.opencode/spects/
