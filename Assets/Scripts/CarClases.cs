@@ -30,17 +30,18 @@ public enum SurfaceType
 }
 
 [Serializable]
-public struct Wheel
+public class Wheel
 {
     public GameObject wheelModel;
     public WheelCollider wheelCollider;
     public Axel axel;
     public SurfaceType surfaceType;
     public GameObject debugText;
+    public TrailRenderer trailRenderer;
 
     public void SetSurfaceType(SurfaceType newSurfaceType)
     {
-        surfaceType = newSurfaceType;
+        this.surfaceType = newSurfaceType;
     }
 
     public void SetDebugText(string text)

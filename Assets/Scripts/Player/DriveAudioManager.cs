@@ -35,11 +35,13 @@ public class DriveAudioManager : MonoBehaviour
     private int currentGear;
     private Coroutine brakeFadeCoroutine;
 
+    public bool isDrifting { get; private set; }
+
     private void Awake()
     {
         if (driveController == null)
         {
-            driveController = FindFirstObjectByType<DriveController>();
+            driveController = GetComponent<DriveController>();
         }
     }
 
@@ -173,12 +175,14 @@ public class DriveAudioManager : MonoBehaviour
 
         if (!tiresAudioSource.isPlaying)
         {
+            isDrifting = true;
             tiresAudioSource.Play();
         }
     }
 
     private void ReleaseBrake()
     {
+        isDrifting = false;
         if (tiresAudioSource == null) return;
         if (!tiresAudioSource.isPlaying || tiresAudioSource.clip != brakeClip) return;
 
