@@ -39,7 +39,7 @@ public class TerrainDetector : MonoBehaviour
         foreach (var wheel in wheels)
         {
             SurfaceType surfaceType = GetSurfaceForThisWheel(wheel);
-            wheel.SetSurfaceType(surfaceType);
+            wheel.SetSurfaceType(surfaceType); // Wheel is a struct, so we need to set the surface type using the method provided
             UpdateWheelText(wheel, surfaceType);
             WheelColliderSettings wheelColliderSettings = GetWheelColliderSettings(surfaceType);
             wheelColliderSettings.ApplyToWheelCollider(wheel);
